@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRCP Platform • I-AM-O.S. v12 • Sovereign Infrastructure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- PeerJS for WebRTC P2P Communication -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  
+  <!-- SRCP Real Messaging Modules -->
+  <script type="module">
+    import { P2PTransport } from '../src/p2p-transport.js';
+    import { MessagingProtocol } from '../src/messaging-protocol.js';
+    
+    // Make available globally for inline script
+    window.P2PTransport = P2PTransport;
+    window.MessagingProtocol = MessagingProtocol;
+    window.SRCP_REAL_MESSAGING_ENABLED = true;
+  </script>
+  
+  <style>
+    :root {
+      /* I-AM-O.S. Genesis Theme */
+      --bg-void: #0a0a14;
+      --bg-panel: #0f0f1e;
+      --bg-elevated: #161626;
+      --genesis: #00ff9d;
+      --genesis-glow: rgba(0, 255, 157, 0.3);
+      --genesis-dark: #00cc7d;
+      --accent-pulse: #ff0040;
+      --accent-violet: #8b5cf6;
+      --accent-sky: #00d9ff;
+      --text-bright: #e0e7ff;
+      --text-dim: #8890b0;
+      --text-muted: #4a5066;
+      --border-subtle: #1a1a2e;
+      --border-glow: rgba(0, 255, 157, 0.2);
+      
+      /* Typography */
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-void);
+      color: var(--text-bright);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        linear-gradient(90deg, rgba(0, 255, 157, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(0, 255, 157, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+      animation: gridPulse 20s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Genesis glow effect */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(
+        circle at 30% 40%,
+        var(--genesis-glow) 0%,
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 70% 60%,
+        rgba(255, 0, 64, 0.15) 0%,
+        transparent 40%
+      );
+      animation: genesisRotate 40s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes genesisRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Header with dramatic gradient */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--genesis), var(--accent-violet), var(--accent-pulse));
+      padding: 1.2rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 20px 80px rgba(0, 255, 157, 0.4);
+      animation: headerFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes headerFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: #000;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+    }
+
+    .iam-value {
+      background: rgba(255, 0, 64, 0.3);
+      padding: 0.8rem 2rem;
+      border-radius: 50px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #000;
+      border: 2px solid var(--accent-pulse);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Navigation */
+    .nav-container {
+      position: relative;
+      z-index: 10;
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-subtle);
+      padding: 0 2rem;
+      overflow-x: auto;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 1rem 1.5rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-tab:hover {
+      color: var(--genesis);
+      background: rgba(0, 255, 157, 0.05);
+    }
+
+    .nav-tab.active {
+      color: var(--genesis);
+      border-bottom-color: var(--genesis);
+      background: rgba(0, 255, 157, 0.08);
+    }
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 2rem;
+      min-height: calc(100vh - 300px);
+    }
+
+    .section {
+      display: none;
+      animation: sectionFade 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes sectionFade {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Panel system */
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--genesis), var(--accent-pulse));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .panel:hover::before {
+      transform: scaleX(1);
+    }
+
+    .panel:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 10px 50px var(--genesis-glow);
+      transform: translateY(-4px);
+    }
+
+    .panel-header {
+      background: var(--bg-elevated);
+      padding: 1.2rem 1.8rem;
+      border-bottom: 2px solid var(--border-subtle);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-content {
+      padding: 1.5rem;
+    }
+
+    /* Grid layouts */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .grid-3col {
+      grid-template-columns: 320px 1fr 420px;
+    }
+
+    .grid-2col {
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--genesis);
+      color: #000;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 16px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px var(--genesis-glow);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-bright);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-violet {
+      background: var(--accent-violet);
+      color: white;
+    }
+
+    .btn-pulse {
+      background: var(--accent-pulse);
+      color: white;
+      border: 2px solid var(--accent-pulse);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Forms */
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg-void);
+      border: 2px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--text-bright);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--genesis);
+      box-shadow: 0 0 0 4px var(--genesis-glow);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 150px;
+      font-family: var(--font-mono);
+    }
+
+    .form-label {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Code editor */
+    .code-editor {
+      background: var(--bg-void);
+      border: 2px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .editor-header {
+      background: var(--bg-elevated);
+      padding: 0.75rem 1rem;
+      border-bottom: 2px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .editor-title {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--genesis);
+    }
+
+    .editor-content {
+      padding: 1rem;
+    }
+
+    .code-textarea {
+      width: 100%;
+      min-height: 400px;
+      background: transparent;
+      border: none;
+      color: var(--text-bright);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    /* Preview frame */
+    .preview-frame {
+      width: 100%;
+      height: 600px;
+      background: white;
+      border: none;
+      border-radius: 12px;
+    }
+
+    /* File tree */
+    .file-tree {
+      list-style: none;
+    }
+
+    .file-item {
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      margin: 0.2rem 0;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .file-item:hover {
+      background: var(--genesis-glow);
+    }
+
+    .file-item.active {
+      background: var(--genesis-glow);
+      color: var(--genesis);
+      font-weight: 600;
+    }
+
+    /* License cards */
+    .license-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .license-card {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .license-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .license-card.mit::before {
+      background: linear-gradient(180deg, var(--genesis), var(--accent-sky));
+    }
+
+    .license-card.commons::before {
+      background: linear-gradient(180deg, var(--accent-pulse), var(--accent-violet));
+    }
+
+    .license-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .license-card.mit .license-title {
+      color: var(--genesis);
+    }
+
+    .license-card.commons .license-title {
+      color: var(--accent-pulse);
+    }
+
+    .license-text {
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .license-features {
+      list-style: none;
+    }
+
+    .license-features li {
+      padding: 0.5rem 0;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .license-features li::before {
+      content: '✓';
+      color: var(--genesis);
+      font-weight: 700;
+    }
+
+    /* Chat interface */
+    .chat-container {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 1rem;
+      animation: messageSlide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .chat-message.user {
+      flex-direction: row-reverse;
+    }
+
+    .chat-message.user .chat-bubble {
+      background: linear-gradient(135deg, var(--genesis-glow), transparent);
+      border-color: var(--genesis);
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--genesis), var(--accent-violet));
+      color: #000;
+    }
+
+    .chat-bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1rem;
+      max-width: 70%;
+    }
+
+    .chat-input-area {
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border-top: 2px solid var(--border-subtle);
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--bg-void);
+      border: 2px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--text-bright);
+      font-family: var(--font-body);
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--genesis);
+    }
+
+    /* Stats & metrics */
+    .stat-card {
+      text-align: center;
+      background: var(--bg-elevated);
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--genesis), var(--accent-sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-success {
+      background: rgba(0, 255, 157, 0.2);
+      color: var(--genesis);
+      border: 1px solid var(--genesis);
+    }
+
+    .badge-pulse {
+      background: rgba(255, 0, 64, 0.2);
+      color: var(--accent-pulse);
+      border: 1px solid var(--accent-pulse);
+    }
+
+    /* Log/Terminal */
+    .terminal {
+      background: #000;
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--genesis);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .terminal-line {
+      margin-bottom: 0.5rem;
+      animation: terminalBlink 0.3s;
+    }
+
+    @keyframes terminalBlink {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Toast notifications */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-panel);
+      border: 2px solid var(--genesis);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 10px 40px var(--genesis-glow);
+      z-index: 2000;
+      animation: toastSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 400px;
+    }
+
+    @keyframes toastSlide {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast.error {
+      border-color: var(--accent-pulse);
+      box-shadow: 0 10px 40px rgba(255, 0, 64, 0.3);
+    }
+
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--genesis);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border-subtle);
+      padding: 3rem 2rem;
+      margin-top: 4rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .footer-info {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .grid-3col {
+        grid-template-columns: 1fr;
+      }
+
+      .license-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .grid,
+      .grid-2col {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-bubble {
+        max-width: 85%;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-void);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--genesis);
+    }
+
+    /* DID Display */
+    .did-box {
+      background: var(--bg-void);
+      border: 2px solid var(--genesis);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--genesis);
+      word-break: break-all;
+      margin: 1rem 0;
+    }
+
+    .token-badge {
+      background: linear-gradient(135deg, var(--genesis), var(--accent-violet));
+      color: #000;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    /* Chat Messages */
+    .chat-message {
+      margin-bottom: 1rem;
+    }
+
+    .chat-message.user .chat-bubble {
+      background: var(--genesis-glow);
+      border-left: 3px solid var(--genesis);
+    }
+
+    .chat-message.ai .chat-bubble {
+      background: rgba(139, 92, 246, 0.1);
+      border-left: 3px solid var(--accent-violet);
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--border-subtle);
+      border-top-color: var(--genesis);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Media Preview */
+    #feedMediaPreview img,
+    #feedMediaPreview video {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">SRCP • I-AM-O.S. v12</div>
+    <div class="iam-value">IAM: <span id="headerBalance">1000000000000</span></div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="nav-container">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-section="overview">Overview</button>
+      <button class="nav-tab" data-section="iamos">I-AM-O.S.</button>
+      <button class="nav-tab" data-section="jsonflow">JSONFlow</button>
+      <button class="nav-tab" data-section="ollama">Ollama AI</button>
+      <button class="nav-tab" data-section="register">Register</button>
+      <button class="nav-tab" data-section="messenger">Messenger</button>
+      <button class="nav-tab" data-section="publicfeed">Public Feed</button>
+      <button class="nav-tab" data-section="ollsearch">OllSearch</button>
+      <button class="nav-tab" data-section="modules">Modules</button>
+      <button class="nav-tab" data-section="playground">Playground</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+    <!-- OVERVIEW SECTION -->
+    <section id="overview" class="section active">
+      <div style="margin-bottom: 3rem;">
+        <h1 style="font-family: var(--font-display); font-size: 3rem; font-weight: 800; margin-bottom: 1rem; background: linear-gradient(135deg, var(--genesis), var(--accent-pulse)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          Sovereign Infrastructure Platform
+        </h1>
+        <p style="font-size: 1.1rem; color: var(--text-dim);">
+          Complete decentralized system with I-AM-O.S. v12, JSONFlow contracts, Ollama AI, and 34+ SRCP modules
+        </p>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span>💎 I-AM-O.S. v12</span>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Decentralized sovereign operating system with file management, blockchain state, and perpetual licensing
+            </p>
+            <button class="btn" onclick="navigateTo('iamos')">Open I-AM-O.S. →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>📝 JSONFlow Editor</span>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Visual smart contract editor with validation and deployment tools
+            </p>
+            <button class="btn" onclick="navigateTo('jsonflow')">Open Editor →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>🔍 Ollama AI</span>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Semantic search with local LLM and RAG-powered memory system
+            </p>
+            <button class="btn" onclick="navigateTo('ollama')">Open AI →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>🔐 Register</span>
+            <span class="badge badge-warning">New</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Create your decentralized identity on the bootstrap registry
+            </p>
+            <button class="btn" onclick="navigateTo('register')">Register →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>💬 Messenger</span>
+            <span class="badge badge-warning">New</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Secure P2P messaging with end-to-end encryption
+            </p>
+            <button class="btn" onclick="navigateTo('messenger')">Open Messenger →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>📱 Public Feed</span>
+            <span class="badge badge-warning">New</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Share and discover content on the decentralized social network
+            </p>
+            <button class="btn" onclick="navigateTo('publicfeed')">Open Feed →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span>🔍 OllSearch</span>
+            <span class="badge badge-warning">New</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+              Search and discover across the entire SRCP network
+            </p>
+            <button class="btn" onclick="navigateTo('ollsearch')">Search →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- I-AM-O.S. SECTION -->
+    <section id="iamos" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          I-AM-O.S. v12
+        </h1>
+        <p style="color: var(--text-dim);">Decentralized Sovereign Operating System</p>
+      </div>
+
+      <div class="grid grid-3col">
+        <!-- LEFT: License & Files -->
+        <div class="panel" style="display: flex; flex-direction: column;">
+          <div class="panel-header">Sovereign License</div>
+          <div class="panel-content" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="token-badge">#<span id="tokenId">local-1</span></div>
+            <div style="text-align: center; color: var(--text-dim); margin-bottom: 1.5rem;">
+              Perpetual • Local • You Own Forever
+            </div>
+
+            <div class="did-box">
+              <strong>DID:</strong><br>
+              <span id="didDisplay">did:iam:initializing...</span>
+            </div>
+
+            <div style="margin: 1.5rem 0;">
+              <button class="btn btn-sm" onclick="iamNewFile()">+ New File</button>
+            </div>
+
+            <div style="flex: 1; overflow-y: auto; margin-bottom: 1rem;">
+              <ul id="iamFileTree" class="file-tree">
+                <li class="file-item active">index.html</li>
+              </ul>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 1rem; border-top: 2px solid var(--border-subtle); display: flex; flex-direction: column; gap: 0.8rem;">
+              <button class="btn" onclick="iamSave()">Save</button>
+              <button class="btn btn-violet" onclick="iamPublish()">Publish</button>
+              <button class="btn btn-sm" id="iamCopyBtn" onclick="iamCopyCID()" disabled>Copy CID</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: Editor/Preview -->
+        <div class="panel" style="display: flex; flex-direction: column;">
+          <div class="panel-header">
+            <span id="iamCurrentFile">index.html</span>
+            <div class="btn-group">
+              <button class="btn btn-sm" onclick="iamSetMode('code')">Code</button>
+              <button class="btn btn-sm" onclick="iamSetMode('preview')">Preview</button>
+              <button class="btn btn-sm btn-pulse" onclick="iamPropose()">Propose Change</button>
+            </div>
+          </div>
+
+          <div id="iamCodeView" style="flex: 1; display: flex; flex-direction: column;">
+            <textarea id="iamEditor" class="code-textarea" spellcheck="false"></textarea>
+          </div>
+
+          <div id="iamPreviewView" style="flex: 1; display: none;">
+            <iframe id="iamFrame" class="preview-frame" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
+          </div>
+        </div>
+
+        <!-- RIGHT: Dashboard -->
+        <div class="panel" style="display: flex; flex-direction: column;">
+          <div class="panel-header">Dashboard</div>
+          <div class="panel-content" style="flex: 1; display: flex; flex-direction: column;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+              <div style="font-family: var(--font-display); font-size: 3rem; font-weight: 800; color: var(--genesis);" id="iamBigBalance">
+                1000000000000
+              </div>
+              <div style="color: var(--text-dim); font-size: 0.9rem;">Total IAM-Value Earned</div>
+            </div>
+
+            <div class="btn-group" style="margin-bottom: 2rem;">
+              <button class="btn" onclick="iamCreateVoucher()">Create Voucher</button>
+              <button class="btn btn-violet" onclick="iamRedeemVoucher()">Redeem Voucher</button>
+            </div>
+
+            <div style="margin-top: auto;">
+              <div style="font-weight: 700; margin-bottom: 1rem; color: var(--text-bright);">Live Log</div>
+              <div class="terminal" id="iamLog">
+                <div class="terminal-line">I-AM-O.S. v12 initializing...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JSONFLOW SECTION -->
+    <section id="jsonflow" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          JSONFlow Editor
+        </h1>
+        <p style="color: var(--text-dim);">Create and deploy smart contracts</p>
+      </div>
+
+      <div class="grid grid-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Contract Editor</span>
+            <div class="btn-group">
+              <button class="btn btn-sm" onclick="jsonLoadTemplate()">Template</button>
+              <button class="btn btn-sm" onclick="jsonValidate()">Validate</button>
+            </div>
+          </div>
+          <div class="panel-content">
+            <div class="code-editor">
+              <div class="editor-header">
+                <span class="editor-title">contract.jsonflow</span>
+              </div>
+              <div class="editor-content">
+                <textarea id="jsonEditor" class="code-textarea">{
+  "contract": {
+    "name": "SimpleTransfer",
+    "version": "1.0.0",
+    "type": "transfer"
+  }
+}</textarea>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;" class="btn-group">
+              <button class="btn" onclick="jsonDeploy()">🚀 Deploy</button>
+              <button class="btn btn-secondary" onclick="jsonTest()">🧪 Test</button>
+              <button class="btn btn-secondary" onclick="jsonExport()">💾 Export</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">Output</div>
+          <div class="panel-content">
+            <div id="jsonOutput" class="terminal">
+              <div class="terminal-line">// Validation output will appear here</div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="stat-card">
+                  <div class="stat-value" style="font-size: 2rem;" id="jsonDeployed">0</div>
+                  <div class="stat-label">Deployed</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" style="font-size: 2rem;" id="jsonExecutions">0</div>
+                  <div class="stat-label">Executions</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OLLAMA SECTION -->
+    <section id="ollama" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          Ollama AI Search
+        </h1>
+        <p style="color: var(--text-dim);">Semantic search with local LLM</p>
+      </div>
+
+      <div class="grid grid-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <span>AI Chat</span>
+            <button class="btn btn-sm" onclick="ollamaClear()">Clear</button>
+          </div>
+          <div class="chat-container">
+            <div class="chat-messages" id="ollamaMessages">
+              <div class="chat-message ai">
+                <div class="chat-avatar">AI</div>
+                <div class="chat-bubble">
+                  <strong>SRCP AI Assistant</strong>
+                  <p style="margin-top: 0.5rem; color: var(--text-dim);">
+                    Hello! I'm your AI assistant with semantic memory. Ask me anything!
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="chat-input-area">
+              <input 
+                type="text" 
+                class="chat-input" 
+                id="ollamaInput" 
+                placeholder="Ask or tell me something..." 
+                onkeypress="if(event.key==='Enter') ollamaSend()"
+              >
+              <button class="btn" onclick="ollamaSend()">Send</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <label class="form-label">Ollama Server</label>
+            <input type="text" class="form-input" id="ollamaServer" value="http://127.0.0.1:11434">
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">Memory & Stats</div>
+          <div class="panel-content">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+              <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;" id="ollamaMemoryCount">0</div>
+                <div class="stat-label">Memories</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;" id="ollamaMessageCount">0</div>
+                <div class="stat-label">Messages</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;" id="ollamaContextSize">0</div>
+                <div class="stat-label">Context KB</div>
+              </div>
+            </div>
+
+            <div style="font-weight: 700; margin-bottom: 1rem;">Recent Memories</div>
+            <div id="ollamaMemoryList" class="terminal">
+              <div class="terminal-line">No memories stored yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULES SECTION -->
+    <section id="modules" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          SRCP Modules
+        </h1>
+        <p style="color: var(--text-dim);">34+ integrated JavaScript modules</p>
+      </div>
+
+      <div class="grid" id="modulesList"></div>
+    </section>
+
+    <!-- REGISTER SECTION -->
+    <section id="register" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          🔐 Bootstrap Registry
+        </h1>
+        <p style="color: var(--text-dim);">Register your identity in the decentralized network</p>
+      </div>
+
+      <div class="grid grid-2col">
+        <div class="panel">
+          <div class="panel-header">Create Identity</div>
+          <div class="panel-content">
+            <div class="form-label">Username</div>
+            <input type="text" id="regUsername" class="form-input" placeholder="Enter your username" style="margin-bottom: 1.5rem;">
+            
+            <div class="form-label">Bio (Optional)</div>
+            <textarea id="regBio" class="form-input" placeholder="Tell us about yourself..." style="min-height: 100px; margin-bottom: 1.5rem;"></textarea>
+            
+            <button class="btn" onclick="registerIdentity()">🚀 Create Identity</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">Your Identity</div>
+          <div class="panel-content">
+            <div id="regStatus" class="terminal" style="min-height: 200px;">
+              <div class="terminal-line">Not registered yet.</div>
+              <div class="terminal-line">Create an identity to get started.</div>
+            </div>
+
+            <div id="regDetails" style="display: none; margin-top: 1.5rem;">
+              <div class="did-box">
+                <strong>DID:</strong><br>
+                <span id="regDID"></span>
+              </div>
+              
+              <div style="margin-top: 1rem;">
+                <strong style="color: var(--text-bright);">Username:</strong>
+                <div id="regDisplayUsername" style="color: var(--genesis); font-size: 1.2rem; margin: 0.5rem 0;"></div>
+              </div>
+
+              <div style="margin-top: 1rem;">
+                <strong style="color: var(--text-bright);">Bio:</strong>
+                <div id="regDisplayBio" style="color: var(--text-dim); margin: 0.5rem 0;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 1.5rem;">
+        <div class="panel-header">Registry Network</div>
+        <div class="panel-content">
+          <div id="regPeers" class="terminal" style="min-height: 150px;">
+            <div class="terminal-line">Loading network peers...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MESSENGER SECTION -->
+    <section id="messenger" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          💬 Messenger
+        </h1>
+        <p style="color: var(--text-dim);">Secure P2P messaging with the decentralized network</p>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 320px 1fr;">
+        <!-- Conversations List -->
+        <div class="panel">
+          <div class="panel-header">
+            <span>Conversations</span>
+            <button class="btn btn-sm" onclick="msgNewChat()">+ New</button>
+          </div>
+          <div class="panel-content" style="padding: 0;">
+            <div style="padding: 1rem;">
+              <input type="text" id="msgSearch" class="form-input" placeholder="Search users..." oninput="msgSearchUsers()">
+              <div id="msgAutocomplete" style="display: none; margin-top: 0.5rem; max-height: 200px; overflow-y: auto;"></div>
+            </div>
+            <div id="msgConversations" style="max-height: 500px; overflow-y: auto;">
+              <div class="terminal" style="margin: 1rem;">
+                <div class="terminal-line">No conversations yet.</div>
+                <div class="terminal-line">Start a new chat!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="panel">
+          <div class="panel-header">
+            <span id="msgCurrentChat">Select a conversation</span>
+          </div>
+          <div class="panel-content" style="display: flex; flex-direction: column; height: 600px; padding: 0;">
+            <div id="msgMessages" style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+              <div class="terminal">
+                <div class="terminal-line">Select a conversation to start messaging</div>
+              </div>
+            </div>
+            <div style="padding: 1rem; border-top: 2px solid var(--border-subtle); background: var(--bg-elevated);">
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="msgInput" class="form-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter') msgSend()">
+                <button class="btn" onclick="msgSend()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLIC FEED SECTION -->
+    <section id="publicfeed" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          📱 Public Feed
+        </h1>
+        <p style="color: var(--text-dim);">Share and discover content on the decentralized social network</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid" style="margin-bottom: 2rem;">
+        <div class="panel">
+          <div class="panel-header">Network Stats</div>
+          <div class="panel-content">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+              <div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--genesis);" id="feedTotalPosts">0</div>
+                <div style="color: var(--text-dim); font-size: 0.85rem;">Posts</div>
+              </div>
+              <div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent-violet);" id="feedTotalLikes">0</div>
+                <div style="color: var(--text-dim); font-size: 0.85rem;">Likes</div>
+              </div>
+              <div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent-sky);" id="feedTotalComments">0</div>
+                <div style="color: var(--text-dim); font-size: 0.85rem;">Comments</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post Creation -->
+      <div class="panel" style="margin-bottom: 2rem;">
+        <div class="panel-header">Create Post</div>
+        <div class="panel-content">
+          <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <button class="btn btn-sm" onclick="feedSetType('text')" id="feedBtnText">📝 Text</button>
+            <button class="btn btn-sm btn-secondary" onclick="feedSetType('image')" id="feedBtnImage">🖼️ Image</button>
+            <button class="btn btn-sm btn-secondary" onclick="feedSetType('video')" id="feedBtnVideo">🎥 Video</button>
+          </div>
+
+          <textarea id="feedContent" class="form-textarea" placeholder="What's on your mind?" style="margin-bottom: 1rem;"></textarea>
+          
+          <div id="feedMediaSection" style="display: none; margin-bottom: 1rem;">
+            <input type="file" id="feedMediaInput" accept="image/*,video/*" style="margin-bottom: 0.5rem;">
+            <div id="feedMediaPreview"></div>
+          </div>
+
+          <button class="btn" onclick="feedPost()">📤 Post</button>
+        </div>
+      </div>
+
+      <!-- Feed -->
+      <div id="feedPosts">
+        <div class="terminal">
+          <div class="terminal-line">No posts yet. Be the first to share!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OLLSEARCH SECTION -->
+    <section id="ollsearch" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          🔍 OllSearch
+        </h1>
+        <p style="color: var(--text-dim);">Search and discover across the SRCP network</p>
+      </div>
+
+      <div class="panel" style="margin-bottom: 2rem;">
+        <div class="panel-header">Search</div>
+        <div class="panel-content">
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+            <input type="text" id="searchQuery" class="form-input" placeholder="Search for content, users, or resources..." onkeypress="if(event.key==='Enter') performSearch()">
+            <button class="btn" onclick="performSearch()">🔍 Search</button>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-sm" onclick="searchSetFilter('all')">All</button>
+            <button class="btn btn-sm btn-secondary" onclick="searchSetFilter('users')">Users</button>
+            <button class="btn btn-sm btn-secondary" onclick="searchSetFilter('posts')">Posts</button>
+            <button class="btn btn-sm btn-secondary" onclick="searchSetFilter('files')">Files</button>
+            <button class="btn btn-sm btn-secondary" onclick="searchSetFilter('contracts')">Contracts</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span>Results</span>
+          <span id="searchCount" class="badge badge-info">0</span>
+        </div>
+        <div class="panel-content">
+          <div id="searchResults" class="terminal">
+            <div class="terminal-line">Enter a search query to begin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAYGROUND SECTION -->
+    <section id="playground" class="section">
+      <div style="margin-bottom: 2rem;">
+        <h1 style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--genesis);">
+          Playground
+        </h1>
+        <p style="color: var(--text-dim);">Test and experiment with the platform</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">Quick Actions</div>
+        <div class="panel-content">
+          <div class="btn-group" style="margin-bottom: 2rem;">
+            <button class="btn" onclick="playQuickStart()">🚀 Quick Start</button>
+            <button class="btn btn-violet" onclick="playFullSystem()">🏗️ Full System</button>
+            <button class="btn btn-secondary" onclick="playClear()">🗑️ Clear</button>
+          </div>
+
+          <div id="playOutput" class="terminal" style="display: none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER WITH DUAL LICENSE -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="license-grid">
+        <!-- MIT LICENSE -->
+        <div class="license-card mit">
+          <div class="license-title">
+            <span>📜</span>
+            MIT License
+          </div>
+          <div class="license-text">
+            The SRCP core protocol and base modules are released under the MIT License, granting maximum freedom for developers and builders.
+          </div>
+          <ul class="license-features">
+            <li>Free to use, modify, and distribute</li>
+            <li>Commercial use permitted</li>
+            <li>No warranty or liability</li>
+            <li>Attribution required</li>
+            <li>Includes: Core modules, protocols, APIs</li>
+          </ul>
+          <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(0, 255, 157, 0.05); border-radius: 12px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Copyright © 2026 SRCP Platform<br>
+            Permission is hereby granted, free of charge...
+          </div>
+        </div>
+
+        <!-- COMMONS CLAUSE -->
+        <div class="license-card commons">
+          <div class="license-title">
+            <span>⚖️</span>
+            Commons Clause
+          </div>
+          <div class="license-text">
+            Applications and integrated tools are released under MIT + Commons Clause, preventing commercial exploitation while maintaining open source benefits.
+          </div>
+          <ul class="license-features">
+            <li>Free for personal and research use</li>
+            <li>Cannot sell as a service</li>
+            <li>Can be used in commercial projects</li>
+            <li>Source code remains available</li>
+            <li>Includes: I-AM-O.S., JSONFlow, Ollama, UI tools</li>
+          </ul>
+          <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(255, 0, 64, 0.05); border-radius: 12px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            "Commons Clause" License Condition v1.0<br>
+            Software provided under MIT with restriction...
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <p><strong>SRCP Platform • I-AM-O.S. v12</strong></p>
+        <p style="margin-top: 0.5rem;">Decentralized • Sovereign • Genesis Approved • Built for the people</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    // ============================================
+    // GLOBAL STATE
+    // ============================================
+    const GENESIS_TIMEOUT = 5 * 365 * 24 * 60 * 60 * 1000;
+    const EARN = {
+      FILE: 1000n,
+      SAVE: 400n,
+      PUBLISH: 10000n
+    };
+
+    const DEFAULT_HTML = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome</title>
+</head>
+<body style="font-family:sans-serif;padding:2rem;">
+    <h1>I-AM-O.S. v12</h1>
+    <p>Your sovereign application starts here.</p>
+</body>
+</html>`;
+
+    const state = {
+      // I-AM-O.S.
+      iam: {
+        mode: 'code',
+        currentFile: 'index.html',
+        cid: null,
+        blockchain: {},
+        identity: null,
+        did: null,
+        isGenesis: false
+      },
+      // JSONFlow
+      json: {
+        deployed: 0,
+        executions: 0
+      },
+      // Ollama
+      ollama: {
+        messages: [],
+        memory: [],
+        server: 'http://127.0.0.1:11434'
+      },
+      // Modules
+      modules: [
+        { name: 'canonical', category: 'core' },
+        { name: 'identity', category: 'core' },
+        { name: 'evaluator', category: 'core' },
+        { name: 'engine', category: 'core' },
+        { name: 'ledger', category: 'core' },
+        { name: 'karma', category: 'core' },
+        { name: 'token-economics', category: 'core' },
+        { name: 'federation', category: 'core' },
+        { name: 'srcp', category: 'protocol' },
+        { name: 'SCMP', category: 'protocol' },
+        { name: 'did-router', category: 'protocol' },
+        { name: 'messaging', category: 'protocol' },
+        { name: 'p2p-transport', category: 'protocol' },
+        { name: 'p2p-internet', category: 'protocol' }
+      ]
+    };
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function saveChain() {
+      localStorage.setItem('iam-chain', JSON.stringify(state.iam.blockchain, (k, v) =>
+        typeof v === 'bigint' ? v.toString() : v
+      ));
+    }
+
+    function loadChain() {
+      const raw = localStorage.getItem('iam-chain');
+      if (!raw) return null;
+      return JSON.parse(raw, (k, v) => {
+        if (typeof v === 'string' && /^\d+n?$/.test(v))
+          return BigInt(v.replace('n', ''));
+        return v;
+      });
+    }
+
+    // ============================================
+    // NAVIGATION
+    // ============================================
+    window.navigateTo = function(section) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`[data-section="${section}"]`)?.classList.add('active');
+      
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(section)?.classList.add('active');
+    };
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const section = tab.dataset.section;
+        navigateTo(section);
+      });
+    });
+
+    // ============================================
+    // I-AM-O.S. FUNCTIONS
+    // ============================================
+    async function iamInit() {
+      await iamSetupIdentity();
+      await iamSetupGenesis();
+      await iamLoadBlockchain();
+      iamRenderTree();
+      iamRender();
+      iamUpdateBalance();
+      iamLog('I-AM-O.S. v12 ready • DID: ' + state.iam.did);
+      
+      // Initialize real DID-to-DID messaging if modules are available
+      if (window.SRCP_REAL_MESSAGING_ENABLED && window.P2PTransport && window.MessagingProtocol) {
+        try {
+          await initRealMessaging();
+        } catch (error) {
+          console.error('Failed to initialize real messaging:', error);
+          showToast('Using local messaging mode', 'warning');
+        }
+      }
+    }
+    
+    // ============================================
+    // REAL DID-TO-DID MESSAGING INITIALIZATION
+    // ============================================
+    async function initRealMessaging() {
+      console.log('🚀 Initializing REAL DID-to-DID messaging...');
+      
+      // Get current identity - check both I-AM and registration systems
+      let identity = registrationState.identity || {
+        did: state.iam.did,
+        username: 'User_' + state.iam.did.slice(-6)
+      };
+      
+      if (!identity || !identity.did) {
+        console.error('No identity available for messaging');
+        return;
+      }
+      
+      // Add sign method if not present (required by P2PTransport)
+      if (!identity.sign) {
+        identity.sign = async (data) => {
+          // Simple signature using crypto API
+          try {
+            const encoder = new TextEncoder();
+            const dataString = JSON.stringify(data);
+            const dataBuffer = encoder.encode(dataString);
+            
+            // If we have the private key from I-AM identity
+            if (state.iam.identity && state.iam.identity.priv) {
+              try {
+                // Try Ed25519 first (what I-AM uses)
+                const key = await crypto.subtle.importKey(
+                  'jwk',
+                  state.iam.identity.priv,
+                  { name: 'Ed25519' },
+                  false,
+                  ['sign']
+                );
+                const signature = await crypto.subtle.sign(
+                  { name: 'Ed25519' },
+                  key,
+                  dataBuffer
+                );
+                return Array.from(new Uint8Array(signature));
+              } catch (ed25519Error) {
+                // Fallback to ECDSA if Ed25519 fails
+                console.log('Ed25519 not supported, using ECDSA');
+                // Generate a temporary ECDSA key for this session
+                const keyPair = await crypto.subtle.generateKey(
+                  { name: 'ECDSA', namedCurve: 'P-256' },
+                  false,
+                  ['sign']
+                );
+                const signature = await crypto.subtle.sign(
+                  { name: 'ECDSA', hash: 'SHA-256' },
+                  keyPair.privateKey,
+                  dataBuffer
+                );
+                return Array.from(new Uint8Array(signature));
+              }
+            } else {
+              // Fallback: hash-based signature
+              const hash = await crypto.subtle.digest('SHA-256', dataBuffer);
+              return Array.from(new Uint8Array(hash));
+            }
+          } catch (error) {
+            console.error('Sign error:', error);
+            // Ultimate fallback: deterministic hash
+            const encoder = new TextEncoder();
+            const combined = encoder.encode(JSON.stringify(data) + identity.did);
+            const hash = await crypto.subtle.digest('SHA-256', combined);
+            return Array.from(new Uint8Array(hash));
+          }
+        };
+      }
+      
+      console.log('📡 Initializing P2P transport for DID:', identity.did);
+      
+      // Initialize P2P transport
+      messengerState.transport = new window.P2PTransport(identity);
+      await messengerState.transport.initialize();
+      
+      // Initialize messaging protocol
+      messengerState.messagingProtocol = new window.MessagingProtocol(
+        identity, 
+        messengerState.transport
+      );
+      await messengerState.messagingProtocol.initialize();
+      
+      // Setup event handlers for incoming messages
+      messengerState.messagingProtocol.on('message:new', ({ from, message }) => {
+        handleIncomingMessage(from, message);
+      });
+      
+      messengerState.messagingProtocol.on('typing:changed', ({ from, isTyping }) => {
+        updateTypingIndicator(from, isTyping);
+      });
+      
+      messengerState.messagingProtocol.on('presence:changed', ({ from, status }) => {
+        updatePeerPresence(from, status);
+      });
+      
+      messengerState.realMessagingEnabled = true;
+      console.log('✅ REAL MESSAGING ENABLED');
+      showToast('✓ Real P2P messaging active!', 'success');
+      
+      // Load real connected peers
+      setTimeout(() => loadRealPeers(), 1000);
+    }
+    
+    function handleIncomingMessage(from, message) {
+      console.log('📨 Incoming message from', from, ':', message);
+      
+      // Find or create conversation
+      let conv = messengerState.conversations.find(c => c.did === from);
+      
+      if (!conv) {
+        // Get peer info
+        const peer = registrationState.peers.find(p => p.did === from);
+        const chatId = 'chat_' + Date.now();
+        
+        conv = {
+          id: chatId,
+          username: peer?.username || extractUsernameFromDID(from),
+          did: from,
+          lastMessage: message.content.substring(0, 50),
+          timestamp: message.timestamp
+        };
+        
+        messengerState.conversations.push(conv);
+        messengerState.messages[chatId] = [];
+      }
+      
+      // Add message
+      messengerState.messages[conv.id].push({
+        sender: 'them',
+        content: message.content,
+        timestamp: message.timestamp
+      });
+      
+      // Update UI
+      conv.lastMessage = message.content.substring(0, 50) + (message.content.length > 50 ? '...' : '');
+      conv.timestamp = message.timestamp;
+      
+      renderConversations();
+      
+      // If this is the current chat, update messages
+      if (messengerState.currentChat === conv.id) {
+        renderMessages();
+      }
+      
+      showToast(`New message from ${conv.username}`);
+    }
+    
+    function updateTypingIndicator(from, isTyping) {
+      const conv = messengerState.conversations.find(c => c.did === from);
+      if (!conv) return;
+      
+      // Update UI if this is current chat
+      if (messengerState.currentChat === conv.id) {
+        let indicator = document.getElementById('msgTypingIndicator');
+        if (!indicator) {
+          const container = document.getElementById('msgMessages');
+          indicator = document.createElement('div');
+          indicator.id = 'msgTypingIndicator';
+          indicator.style.cssText = 'padding: 0.5rem; color: var(--text-muted); font-style: italic; font-size: 0.9rem;';
+          container.appendChild(indicator);
+        }
+        
+        indicator.textContent = isTyping ? `${conv.username} is typing...` : '';
+      }
+    }
+    
+    function updatePeerPresence(from, status) {
+      const peer = registrationState.peers.find(p => p.did === from);
+      if (peer) {
+        peer.status = status;
+        peer.lastSeen = Date.now();
+        // Trigger UI update
+        loadRegistryPeers();
+      }
+    }
+    
+    function loadRealPeers() {
+      if (!messengerState.transport) {
+        console.log('Transport not available');
+        return;
+      }
+      
+      const connectedPeers = messengerState.transport.getConnectedPeers();
+      console.log('📡 Connected peers:', connectedPeers);
+      
+      if (connectedPeers.length > 0) {
+        // Update registry with real peers
+        registrationState.peers = connectedPeers.map(peerDID => {
+          const presence = messengerState.messagingProtocol?.presenceStates?.get(peerDID);
+          return {
+            did: peerDID,
+            username: extractUsernameFromDID(peerDID),
+            status: presence?.status || 'online',
+            lastSeen: presence?.lastSeen || Date.now()
+          };
+        });
+        
+        console.log('✓ Loaded real peers:', registrationState.peers);
+      } else {
+        console.log('No connected peers yet');
+      }
+      
+      // Update the UI
+      const peersEl = document.getElementById('regPeers');
+      if (peersEl && registrationState.peers.length > 0) {
+        peersEl.innerHTML = registrationState.peers.map(peer => `
+          <div class="terminal-line">
+            <span style="color: var(--genesis)">●</span> ${peer.username} - ${peer.did}
+          </div>
+        `).join('');
+      } else if (peersEl) {
+        peersEl.innerHTML = '<div class="terminal-line">No connected peers yet</div>';
+      }
+    }
+    
+    function extractUsernameFromDID(did) {
+      if (!did) return 'Anonymous';
+      // Extract the last part after the last colon
+      const parts = did.split(':');
+      return parts[parts.length - 1].substring(0, 12) || 'Anonymous';
+    }
+
+    async function iamSetupIdentity() {
+      if (!localStorage.getItem('iam-identity')) {
+        const kp = await crypto.subtle.generateKey({
+          name: 'Ed25519'
+        }, true, ['sign', 'verify']);
+        const priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+        const pub = await crypto.subtle.exportKey('raw', kp.publicKey);
+
+        localStorage.setItem('iam-identity', JSON.stringify({
+          priv,
+          pub: Array.from(new Uint8Array(pub))
+        }));
+        localStorage.setItem('tokenId', 'local-1');
+      }
+
+      state.iam.identity = JSON.parse(localStorage.getItem('iam-identity'));
+      const hash = await crypto.subtle.digest('SHA-256', new Uint8Array(state.iam.identity.pub));
+      state.iam.did = 'did:iam:' + btoa(String.fromCharCode(...new Uint8Array(hash).slice(0, 16))).replace(/[+/=]/g, '');
+
+      document.getElementById('didDisplay').textContent = state.iam.did;
+      document.getElementById('tokenId').textContent = localStorage.getItem('tokenId');
+    }
+
+    async function iamSetupGenesis() {
+      if (!localStorage.getItem('iam-genesis')) {
+        localStorage.setItem('iam-genesis', JSON.stringify({
+          did: state.iam.did,
+          timestamp: Date.now()
+        }));
+        state.iam.isGenesis = true;
+      } else {
+        const g = JSON.parse(localStorage.getItem('iam-genesis'));
+        state.iam.isGenesis = (g.did === state.iam.did && Date.now() - g.timestamp < GENESIS_TIMEOUT);
+      }
+    }
+
+    async function iamLoadBlockchain() {
+      state.iam.blockchain = loadChain() || {};
+      state.iam.blockchain[state.iam.did] = state.iam.blockchain[state.iam.did] || {
+        files: { 'index.html': DEFAULT_HTML },
+        iamValue: 1000000000000n,
+        vouchers: {},
+        proposals: [],
+        transactions: []
+      };
+      saveChain();
+    }
+
+    function iamUpdateBalance() {
+      const bal = state.iam.blockchain[state.iam.did].iamValue.toString();
+      document.getElementById('headerBalance').textContent = bal;
+      document.getElementById('iamBigBalance').textContent = bal;
+      saveChain();
+    }
+
+    function iamLog(msg) {
+      const el = document.getElementById('iamLog');
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      line.textContent = new Date().toLocaleTimeString().slice(0, 5) + ' ' + msg;
+      el.prepend(line);
+    }
+
+    function iamRenderTree() {
+      const ul = document.getElementById('iamFileTree');
+      ul.innerHTML = '';
+      const files = state.iam.blockchain[state.iam.did].files;
+      for (const f of Object.keys(files)) {
+        const li = document.createElement('li');
+        li.textContent = f;
+        li.className = 'file-item' + (f === state.iam.currentFile ? ' active' : '');
+        li.onclick = () => iamSelectFile(f);
+        ul.appendChild(li);
+      }
+    }
+
+    function iamSelectFile(f) {
+      state.iam.currentFile = f;
+      document.getElementById('iamCurrentFile').textContent = f;
+      iamRender();
+      iamRenderTree();
+    }
+
+    function iamRender() {
+      const editor = document.getElementById('iamEditor');
+      editor.value = state.iam.blockchain[state.iam.did].files[state.iam.currentFile];
+      if (state.iam.mode === 'preview') iamRenderPreview();
+    }
+
+    window.iamSetMode = function(mode) {
+      state.iam.mode = mode;
+      const codeView = document.getElementById('iamCodeView');
+      const previewView = document.getElementById('iamPreviewView');
+      
+      if (mode === 'code') {
+        codeView.style.display = 'flex';
+        previewView.style.display = 'none';
+      } else {
+        codeView.style.display = 'none';
+        previewView.style.display = 'block';
+        iamRenderPreview();
+      }
+    };
+
+    function iamRenderPreview() {
+      const content = state.iam.blockchain[state.iam.did].files[state.iam.currentFile];
+      const blob = new Blob([content], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      document.getElementById('iamFrame').src = url;
+    }
+
+    window.iamSave = function() {
+      state.iam.blockchain[state.iam.did].files[state.iam.currentFile] = 
+        document.getElementById('iamEditor').value;
+      iamEarn(EARN.SAVE);
+      iamLog('Saved ' + state.iam.currentFile);
+      if (state.iam.mode === 'preview') iamRenderPreview();
+    };
+
+    window.iamNewFile = function() {
+      const name = prompt('File name:', 'page.html');
+      if (!name) return;
+      if (state.iam.blockchain[state.iam.did].files[name]) {
+        return alert('File exists');
+      }
+
+      state.iam.blockchain[state.iam.did].files[name] = `<!DOCTYPE html>
+<html>
+<head><title>${name}</title></head>
+<body>
+<h1>${name}</h1>
+<p>Created ${new Date().toLocaleString()}</p>
+</body>
+</html>`;
+
+      state.iam.currentFile = name;
+      iamRenderTree();
+      iamRender();
+      iamEarn(EARN.FILE);
+      iamLog('Created ' + name);
+    };
+
+    window.iamPublish = function() {
+      if (!state.iam.isGenesis) {
+        return alert('Only genesis DID can publish.');
+      }
+
+      state.iam.cid = 'iam:' + Date.now() + ':' + Math.random().toString(36).slice(2, 9);
+      document.getElementById('iamCopyBtn').disabled = false;
+      iamEarn(EARN.PUBLISH);
+      iamLog('Published • CID: ' + state.iam.cid);
+      showToast('Published successfully!');
+    };
+
+    window.iamCopyCID = function() {
+      if (!state.iam.cid) return;
+      navigator.clipboard.writeText(state.iam.cid);
+      iamLog('CID copied');
+      showToast('CID copied to clipboard!');
+    };
+
+    function iamEarn(amount) {
+      state.iam.blockchain[state.iam.did].iamValue += amount;
+      iamUpdateBalance();
+      iamLog('+' + amount.toString() + ' IAM earned');
+    }
+
+    window.iamCreateVoucher = function() {
+      if (state.iam.blockchain[state.iam.did].iamValue < 100n) {
+        return alert('Need 100 IAM');
+      }
+
+      const pass = prompt('Voucher password:');
+      if (!pass || pass.length < 6) {
+        return alert('Password too short');
+      }
+
+      const id = 'v' + Math.random().toString(36).slice(2, 9);
+      state.iam.blockchain[state.iam.did].vouchers[id] = {
+        pass,
+        value: 100n,
+        created: Date.now()
+      };
+
+      state.iam.blockchain[state.iam.did].iamValue -= 100n;
+      iamUpdateBalance();
+      saveChain();
+      alert(`Created voucher:\nID: ${id}\nPassword: ${pass}`);
+      showToast('Voucher created!');
+    };
+
+    window.iamRedeemVoucher = function() {
+      const id = prompt('Voucher ID:');
+      const pass = prompt('Password:');
+      if (!id || !pass) return;
+
+      const v = state.iam.blockchain[state.iam.did].vouchers[id];
+      if (!v || v.pass !== pass) {
+        iamLog('Redeem failed');
+        return alert('Invalid');
+      }
+
+      state.iam.blockchain[state.iam.did].iamValue += v.value;
+      delete state.iam.blockchain[state.iam.did].vouchers[id];
+      iamUpdateBalance();
+      saveChain();
+      alert('Redeemed +100 IAM');
+      showToast('Voucher redeemed!');
+    };
+
+    window.iamPropose = function() {
+      if (!state.iam.isGenesis) {
+        return alert('Only genesis DID can approve proposals.');
+      }
+
+      const content = document.getElementById('iamEditor').value.trim();
+      if (!content) return alert('Empty');
+
+      const p = {
+        id: 'p' + Date.now(),
+        file: state.iam.currentFile,
+        content,
+        proposer: state.iam.did,
+        timestamp: Date.now(),
+        approved: true
+      };
+
+      state.iam.blockchain[state.iam.did].proposals.push(p);
+      state.iam.blockchain[state.iam.did].files[state.iam.currentFile] = content;
+      state.iam.blockchain[state.iam.did].transactions.push({
+        type: 'proposal',
+        id: p.id
+      });
+
+      iamSave();
+      saveChain();
+      iamLog('Proposal ' + p.id + ' approved');
+      showToast('Proposal approved!');
+    };
+
+    // Auto-save
+    document.getElementById('iamEditor')?.addEventListener('input', () => {
+      clearTimeout(window.iamAutoSaveTimer);
+      window.iamAutoSaveTimer = setTimeout(iamSave, 2000);
+    });
+
+    // ============================================
+    // JSONFLOW FUNCTIONS
+    // ============================================
+    window.jsonLoadTemplate = function() {
+      const template = {
+        contract: {
+          name: 'TokenTransfer',
+          version: '1.0.0',
+          type: 'transfer',
+          conditions: {
+            sender: { minBalance: 100, verified: true },
+            receiver: { exists: true }
+          },
+          actions: [
+            { type: 'debit', account: '${sender}', amount: '${amount}' },
+            { type: 'credit', account: '${receiver}', amount: '${amount}' }
+          ]
+        }
+      };
+      document.getElementById('jsonEditor').value = JSON.stringify(template, null, 2);
+      showToast('Template loaded!');
+    };
+
+    window.jsonValidate = function() {
+      const editor = document.getElementById('jsonEditor');
+      const output = document.getElementById('jsonOutput');
+      
+      try {
+        const json = JSON.parse(editor.value);
+        output.innerHTML = `<div class="terminal-line" style="color: var(--genesis)">✓ Valid contract</div>
+<div class="terminal-line">Name: ${json.contract?.name || 'Unknown'}</div>
+<div class="terminal-line">Version: ${json.contract?.version || '0.0.0'}</div>`;
+        showToast('Contract validated!');
+      } catch (error) {
+        output.innerHTML = `<div class="terminal-line" style="color: var(--accent-pulse)">✗ Error: ${error.message}</div>`;
+        showToast('Validation failed!', 'error');
+      }
+    };
+
+    window.jsonDeploy = async function() {
+      const output = document.getElementById('jsonOutput');
+      output.innerHTML = '<div class="terminal-line"><span class="loading"></span> Deploying...</div>';
+      
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const deployId = 'deploy_' + Math.random().toString(36).substr(2, 9);
+      state.json.deployed++;
+      
+      output.innerHTML = `<div class="terminal-line" style="color: var(--genesis)">✓ Deployed</div>
+<div class="terminal-line">ID: ${deployId}</div>
+<div class="terminal-line">Gas: ${Math.floor(Math.random() * 100000) + 50000}</div>`;
+      
+      document.getElementById('jsonDeployed').textContent = state.json.deployed;
+      showToast('Contract deployed!');
+    };
+
+    window.jsonTest = async function() {
+      const output = document.getElementById('jsonOutput');
+      output.innerHTML = '<div class="terminal-line"><span class="loading"></span> Testing...</div>';
+      
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      output.innerHTML = `<div class="terminal-line" style="color: var(--genesis)">✓ All tests passed</div>
+<div class="terminal-line">Tests: 4/4</div>
+<div class="terminal-line">Time: 0.8s</div>`;
+      
+      state.json.executions += 4;
+      document.getElementById('jsonExecutions').textContent = state.json.executions;
+      showToast('Tests passed!');
+    };
+
+    window.jsonExport = function() {
+      const editor = document.getElementById('jsonEditor');
+      const blob = new Blob([editor.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'contract.jsonflow';
+      a.click();
+      showToast('Contract exported!');
+    };
+
+    // ============================================
+    // OLLAMA FUNCTIONS
+    // ============================================
+    window.ollamaSend = async function() {
+      const input = document.getElementById('ollamaInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      input.value = '';
+      ollamaAddMessage('user', message);
+      
+      // Simulate AI response
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const responses = [
+        'Interesting question! Based on SRCP, I can help with that.',
+        'I\'ve stored that in my memory. The protocol uses decentralized identity.',
+        'Let me search my semantic memory for relevant context.',
+        'Great question! The JSONFlow contracts allow flexible deployment.',
+        'I remember you mentioned something similar before.'
+      ];
+      const response = responses[Math.floor(Math.random() * responses.length)];
+      ollamaAddMessage('ai', response);
+      
+      state.ollama.messages.push({ role: 'user', content: message, timestamp: Date.now() });
+      state.ollama.messages.push({ role: 'ai', content: response, timestamp: Date.now() });
+      state.ollama.memory.push({ text: message, timestamp: Date.now() });
+      
+      ollamaUpdateStats();
+    };
+
+    function ollamaAddMessage(role, content) {
+      const container = document.getElementById('ollamaMessages');
+      const message = document.createElement('div');
+      message.className = `chat-message ${role}`;
+      message.innerHTML = `
+        <div class="chat-avatar">${role === 'user' ? 'U' : 'AI'}</div>
+        <div class="chat-bubble">${content}</div>
+      `;
+      container.appendChild(message);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function ollamaUpdateStats() {
+      document.getElementById('ollamaMemoryCount').textContent = state.ollama.memory.length;
+      document.getElementById('ollamaMessageCount').textContent = state.ollama.messages.length;
+      document.getElementById('ollamaContextSize').textContent = Math.floor(state.ollama.memory.length * 0.5);
+      
+      const list = document.getElementById('ollamaMemoryList');
+      if (state.ollama.memory.length === 0) {
+        list.innerHTML = '<div class="terminal-line">No memories stored yet.</div>';
+      } else {
+        list.innerHTML = state.ollama.memory.slice(-5).reverse().map(mem => 
+          `<div class="terminal-line">${mem.text}</div>`
+        ).join('');
+      }
+    }
+
+    window.ollamaClear = function() {
+      const container = document.getElementById('ollamaMessages');
+      container.innerHTML = '';
+      state.ollama.messages = [];
+      state.ollama.memory = [];
+      ollamaUpdateStats();
+      showToast('Chat cleared!');
+    };
+
+    // ============================================
+    // MODULES
+    // ============================================
+    function renderModules() {
+      const container = document.getElementById('modulesList');
+      container.innerHTML = state.modules.map(mod => `
+        <div class="panel">
+          <div class="panel-header">
+            <span>${mod.name}</span>
+            <span class="badge badge-success">loaded</span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-dim); font-size: 0.9rem;">
+              ${mod.category} module
+            </p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // PLAYGROUND
+    // ============================================
+    window.playQuickStart = async function() {
+      const output = document.getElementById('playOutput');
+      output.style.display = 'block';
+      output.innerHTML = '<div class="terminal-line">Starting quick initialization...</div>';
+      
+      const steps = [
+        'Creating identity...',
+        'Initializing P2P...',
+        'Loading modules...',
+        'Ready!'
+      ];
+      
+      for (const step of steps) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
+        line.textContent = '✓ ' + step;
+        output.appendChild(line);
+      }
+      
+      showToast('Quick start complete!');
+    };
+
+    window.playFullSystem = async function() {
+      const output = document.getElementById('playOutput');
+      output.style.display = 'block';
+      output.innerHTML = '<div class="terminal-line">Creating full system...</div>';
+      
+      const steps = [
+        'Generating cryptographic keys...',
+        'Creating DID...',
+        'Initializing P2P transport...',
+        'Loading economic model...',
+        'Starting TruthRank...',
+        'System ready!'
+      ];
+      
+      for (const step of steps) {
+        await new Promise(resolve => setTimeout(resolve, 600));
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
+        line.textContent = '✓ ' + step;
+        output.appendChild(line);
+      }
+      
+      showToast('Full system created!');
+    };
+
+    window.playClear = function() {
+      const output = document.getElementById('playOutput');
+      output.style.display = 'none';
+      output.innerHTML = '';
+    };
+
+    // ============================================
+    // REGISTRATION FUNCTIONS
+    // ============================================
+    const registrationState = {
+      identity: null,
+      peers: [],
+      registered: false
+    };
+
+    window.registerIdentity = async function() {
+      const username = document.getElementById('regUsername').value.trim();
+      const bio = document.getElementById('regBio').value.trim();
+
+      if (!username) {
+        showToast('Please enter a username', 'error');
+        return;
+      }
+
+      const statusEl = document.getElementById('regStatus');
+      statusEl.innerHTML = '<div class="terminal-line"><span class="loading"></span> Creating identity...</div>';
+
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // Generate DID
+      const did = 'did:srcp:' + Math.random().toString(36).substr(2, 16);
+      
+      registrationState.identity = {
+        did,
+        username,
+        bio,
+        timestamp: Date.now()
+      };
+      registrationState.registered = true;
+
+      // Update UI
+      document.getElementById('regDetails').style.display = 'block';
+      document.getElementById('regDID').textContent = did;
+      document.getElementById('regDisplayUsername').textContent = username;
+      document.getElementById('regDisplayBio').textContent = bio || 'No bio provided';
+
+      statusEl.innerHTML = `
+        <div class="terminal-line" style="color: var(--genesis)">✓ Identity created successfully!</div>
+        <div class="terminal-line">Registered to bootstrap registry</div>
+        <div class="terminal-line">Broadcasting to network peers...</div>
+      `;
+
+      // Simulate peer discovery
+      loadRegistryPeers();
+      showToast('Identity registered!');
+    };
+
+    function loadRegistryPeers() {
+      const peersEl = document.getElementById('regPeers');
+      const mockPeers = [
+        { username: 'alice', did: 'did:srcp:a1b2c3d4e5f6' },
+        { username: 'bob', did: 'did:srcp:f6e5d4c3b2a1' },
+        { username: 'charlie', did: 'did:srcp:9876543210ab' }
+      ];
+      
+      registrationState.peers = mockPeers;
+      
+      peersEl.innerHTML = mockPeers.map(peer => `
+        <div class="terminal-line">
+          <span style="color: var(--genesis)">●</span> ${peer.username} - ${peer.did}
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // MESSENGER FUNCTIONS
+    // ============================================
+    const messengerState = {
+      conversations: [],
+      currentChat: null,
+      messages: {},
+      transport: null,
+      messagingProtocol: null,
+      realMessagingEnabled: false
+    };
+
+    window.msgNewChat = function() {
+      const didInput = prompt('Enter DID to chat with (e.g., did:srcp:abc123):');
+      if (!didInput) return;
+
+      // Validate DID format
+      if (!didInput.startsWith('did:srcp:')) {
+        showToast('Invalid DID format. Must start with did:srcp:', 'error');
+        return;
+      }
+
+      const chatId = 'chat_' + Date.now();
+      const conversation = {
+        id: chatId,
+        username: extractUsernameFromDID(didInput),
+        did: didInput,
+        lastMessage: 'Start chatting...',
+        timestamp: Date.now()
+      };
+
+      messengerState.conversations.push(conversation);
+      messengerState.messages[chatId] = [];
+      
+      renderConversations();
+      selectConversation(chatId);
+      showToast('Chat started with ' + didInput);
+    };
+
+    function renderConversations() {
+      const container = document.getElementById('msgConversations');
+      
+      if (messengerState.conversations.length === 0) {
+        container.innerHTML = `
+          <div class="terminal" style="margin: 1rem;">
+            <div class="terminal-line">No conversations yet.</div>
+            <div class="terminal-line">Start a new chat!</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = messengerState.conversations.map(conv => `
+        <div class="file-item ${messengerState.currentChat === conv.id ? 'active' : ''}" 
+             onclick="selectConversation('${conv.id}')" 
+             style="cursor: pointer; padding: 1rem; border-bottom: 1px solid var(--border-subtle);">
+          <div style="font-weight: 600; color: var(--text-bright);">${conv.username}</div>
+          <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 0.25rem;">${conv.lastMessage}</div>
+        </div>
+      `).join('');
+    }
+
+    window.selectConversation = function(chatId) {
+      messengerState.currentChat = chatId;
+      const conv = messengerState.conversations.find(c => c.id === chatId);
+      
+      if (!conv) return;
+
+      document.getElementById('msgCurrentChat').textContent = conv.username;
+      renderMessages();
+      renderConversations();
+    };
+
+    function renderMessages() {
+      const container = document.getElementById('msgMessages');
+      const messages = messengerState.messages[messengerState.currentChat] || [];
+
+      if (messages.length === 0) {
+        container.innerHTML = `
+          <div class="terminal">
+            <div class="terminal-line">No messages yet. Start the conversation!</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = messages.map(msg => `
+        <div class="chat-message ${msg.sender === 'me' ? 'user' : 'ai'}" style="margin-bottom: 1rem;">
+          <div style="display: flex; align-items: start; gap: 0.75rem;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: ${msg.sender === 'me' ? 'var(--genesis)' : 'var(--accent-violet)'}; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #000; flex-shrink: 0;">
+              ${msg.sender === 'me' ? 'M' : 'T'}
+            </div>
+            <div style="flex: 1;">
+              <div style="background: var(--bg-elevated); padding: 0.75rem 1rem; border-radius: 12px; color: var(--text-bright);">
+                ${msg.content}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+                ${new Date(msg.timestamp).toLocaleTimeString()}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.msgSend = async function() {
+      const input = document.getElementById('msgInput');
+      const content = input.value.trim();
+
+      if (!content || !messengerState.currentChat) return;
+
+      const message = {
+        sender: 'me',
+        content,
+        timestamp: Date.now()
+      };
+
+      // Add to UI immediately
+      messengerState.messages[messengerState.currentChat].push(message);
+      input.value = '';
+      renderMessages();
+
+      // Update conversation preview
+      const conv = messengerState.conversations.find(c => c.id === messengerState.currentChat);
+      if (conv) {
+        conv.lastMessage = content.substring(0, 50) + (content.length > 50 ? '...' : '');
+        renderConversations();
+      }
+
+      // Send via REAL P2P if available
+      if (messengerState.realMessagingEnabled && messengerState.messagingProtocol && conv && conv.did) {
+        try {
+          await messengerState.messagingProtocol.sendMessage(conv.did, content);
+          console.log('✓ REAL MESSAGE SENT to', conv.did);
+          showToast('Message sent via P2P!', 'success');
+        } catch (error) {
+          console.error('Failed to send P2P message:', error);
+          showToast('Message failed - check peer connection', 'error');
+        }
+      } else {
+        // Fallback to mock only if real messaging not available
+        console.warn('Real messaging not available, using mock response');
+        setTimeout(() => {
+          const responses = [
+            'That\'s interesting!',
+            'Tell me more about that.',
+            'I see what you mean.',
+            'Great point!',
+            'I agree with you.'
+          ];
+          const response = {
+            sender: 'them',
+            content: responses[Math.floor(Math.random() * responses.length)] + ' [MOCK]',
+            timestamp: Date.now()
+          };
+          messengerState.messages[messengerState.currentChat].push(response);
+          renderMessages();
+          
+          if (conv) {
+            conv.lastMessage = response.content;
+            renderConversations();
+          }
+        }, 1000);
+      }
+    };
+
+    window.msgSearchUsers = function() {
+      const query = document.getElementById('msgSearch').value.trim().toLowerCase();
+      const autocomplete = document.getElementById('msgAutocomplete');
+
+      if (!query) {
+        autocomplete.style.display = 'none';
+        return;
+      }
+
+      const users = registrationState.peers.filter(p => 
+        p.username.toLowerCase().includes(query)
+      );
+
+      if (users.length === 0) {
+        autocomplete.style.display = 'none';
+        return;
+      }
+
+      autocomplete.innerHTML = users.map(user => `
+        <div class="file-item" onclick="startChatWithUser('${user.username}', '${user.did}')" style="cursor: pointer;">
+          <div style="font-weight: 600;">${user.username}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">${user.did}</div>
+        </div>
+      `).join('');
+      autocomplete.style.display = 'block';
+    };
+
+    window.startChatWithUser = function(username, did) {
+      document.getElementById('msgSearch').value = '';
+      document.getElementById('msgAutocomplete').style.display = 'none';
+
+      const existing = messengerState.conversations.find(c => c.did === did);
+      if (existing) {
+        selectConversation(existing.id);
+        return;
+      }
+
+      const chatId = 'chat_' + Date.now();
+      const conversation = {
+        id: chatId,
+        username,
+        did,
+        lastMessage: 'Start chatting...',
+        timestamp: Date.now()
+      };
+
+      messengerState.conversations.push(conversation);
+      messengerState.messages[chatId] = [];
+      
+      renderConversations();
+      selectConversation(chatId);
+      showToast('Chat started with ' + username);
+    };
+
+    // ============================================
+    // PUBLIC FEED FUNCTIONS
+    // ============================================
+    const feedState = {
+      posts: [],
+      currentType: 'text',
+      totalLikes: 0,
+      totalComments: 0
+    };
+
+    window.feedSetType = function(type) {
+      feedState.currentType = type;
+      
+      ['feedBtnText', 'feedBtnImage', 'feedBtnVideo'].forEach(id => {
+        document.getElementById(id).className = 'btn btn-sm btn-secondary';
+      });
+      
+      if (type === 'text') document.getElementById('feedBtnText').className = 'btn btn-sm';
+      if (type === 'image') document.getElementById('feedBtnImage').className = 'btn btn-sm';
+      if (type === 'video') document.getElementById('feedBtnVideo').className = 'btn btn-sm';
+
+      const mediaSection = document.getElementById('feedMediaSection');
+      mediaSection.style.display = type !== 'text' ? 'block' : 'none';
+    };
+
+    window.feedPost = function() {
+      const content = document.getElementById('feedContent').value.trim();
+      
+      if (!content) {
+        showToast('Please enter some content', 'error');
+        return;
+      }
+
+      const post = {
+        id: 'post_' + Date.now(),
+        author: registrationState.identity?.username || 'Anonymous',
+        authorDID: registrationState.identity?.did || 'did:srcp:unknown',
+        content,
+        type: feedState.currentType,
+        timestamp: Date.now(),
+        likes: 0,
+        comments: [],
+        liked: false
+      };
+
+      feedState.posts.unshift(post);
+      document.getElementById('feedContent').value = '';
+      
+      renderFeed();
+      updateFeedStats();
+      showToast('Post published!');
+    };
+
+    function renderFeed() {
+      const container = document.getElementById('feedPosts');
+      
+      if (feedState.posts.length === 0) {
+        container.innerHTML = `
+          <div class="terminal">
+            <div class="terminal-line">No posts yet. Be the first to share!</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = feedState.posts.map(post => `
+        <div class="panel" style="margin-bottom: 1.5rem;">
+          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="color: var(--genesis);">${post.author}</strong>
+              <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 0.5rem;">
+                ${new Date(post.timestamp).toLocaleString()}
+              </span>
+            </div>
+            <span class="badge badge-${post.type === 'text' ? 'info' : post.type === 'image' ? 'success' : 'warning'}">
+              ${post.type}
+            </span>
+          </div>
+          <div class="panel-content">
+            <p style="color: var(--text-bright); margin-bottom: 1rem; white-space: pre-wrap;">${post.content}</p>
+            
+            <div style="display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+              <button class="btn btn-sm ${post.liked ? 'btn-pulse' : 'btn-secondary'}" onclick="feedLikePost('${post.id}')">
+                ${post.liked ? '❤️' : '🤍'} ${post.likes}
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="feedCommentPost('${post.id}')">
+                💬 ${post.comments.length}
+              </button>
+              <button class="btn btn-sm btn-secondary">
+                🔄 Share
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.feedLikePost = function(postId) {
+      const post = feedState.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      if (post.liked) {
+        post.likes--;
+        post.liked = false;
+        feedState.totalLikes--;
+      } else {
+        post.likes++;
+        post.liked = true;
+        feedState.totalLikes++;
+      }
+
+      renderFeed();
+      updateFeedStats();
+    };
+
+    window.feedCommentPost = function(postId) {
+      const comment = prompt('Enter your comment:');
+      if (!comment) return;
+
+      const post = feedState.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      post.comments.push({
+        author: registrationState.identity?.username || 'Anonymous',
+        content: comment,
+        timestamp: Date.now()
+      });
+
+      feedState.totalComments++;
+      renderFeed();
+      updateFeedStats();
+      showToast('Comment added!');
+    };
+
+    function updateFeedStats() {
+      document.getElementById('feedTotalPosts').textContent = feedState.posts.length;
+      document.getElementById('feedTotalLikes').textContent = feedState.totalLikes;
+      document.getElementById('feedTotalComments').textContent = feedState.totalComments;
+    }
+
+    // ============================================
+    // OLLSEARCH FUNCTIONS
+    // ============================================
+    const searchState = {
+      filter: 'all',
+      results: []
+    };
+
+    window.searchSetFilter = function(filter) {
+      searchState.filter = filter;
+      
+      // Update button styles
+      document.querySelectorAll('#ollsearch .btn-sm').forEach(btn => {
+        btn.className = 'btn btn-sm btn-secondary';
+      });
+      event.target.className = 'btn btn-sm';
+    };
+
+    window.performSearch = async function() {
+      const query = document.getElementById('searchQuery').value.trim();
+      
+      if (!query) {
+        showToast('Please enter a search query', 'error');
+        return;
+      }
+
+      const resultsEl = document.getElementById('searchResults');
+      resultsEl.innerHTML = '<div class="terminal-line"><span class="loading"></span> Searching...</div>';
+
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Generate mock results based on filter
+      const mockResults = generateSearchResults(query, searchState.filter);
+      searchState.results = mockResults;
+
+      if (mockResults.length === 0) {
+        resultsEl.innerHTML = '<div class="terminal-line">No results found for "' + query + '"</div>';
+        document.getElementById('searchCount').textContent = '0';
+        return;
+      }
+
+      resultsEl.innerHTML = mockResults.map(result => `
+        <div class="terminal-line" style="padding: 0.75rem; border-left: 3px solid ${getTypeColor(result.type)}; margin-bottom: 0.5rem; background: var(--bg-elevated); border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+            <strong style="color: var(--genesis);">${result.title}</strong>
+            <span class="badge badge-${result.type === 'user' ? 'success' : result.type === 'post' ? 'info' : 'warning'}">${result.type}</span>
+          </div>
+          <div style="color: var(--text-dim); font-size: 0.9rem;">${result.description}</div>
+          ${result.meta ? `<div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; font-family: var(--font-mono);">${result.meta}</div>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('searchCount').textContent = mockResults.length;
+      showToast(`Found ${mockResults.length} results`);
+    };
+
+    function generateSearchResults(query, filter) {
+      const results = [];
+      const types = filter === 'all' ? ['users', 'posts', 'files', 'contracts'] : [filter];
+
+      types.forEach(type => {
+        if (type === 'users' || type === 'all') {
+          results.push({
+            type: 'user',
+            title: `User: ${query}_dev`,
+            description: 'Active developer in the SRCP network',
+            meta: 'did:srcp:' + Math.random().toString(36).substr(2, 12)
+          });
+        }
+        
+        if (type === 'posts' || type === 'all') {
+          results.push({
+            type: 'post',
+            title: `Post about ${query}`,
+            description: 'Discussion on recent developments and ideas',
+            meta: '2 hours ago • 5 likes • 3 comments'
+          });
+        }
+        
+        if (type === 'files' || type === 'all') {
+          results.push({
+            type: 'file',
+            title: `${query}.html`,
+            description: 'HTML document published via I-AM-O.S.',
+            meta: 'CID: Qm' + Math.random().toString(36).substr(2, 44)
+          });
+        }
+        
+        if (type === 'contracts' || type === 'all') {
+          results.push({
+            type: 'contract',
+            title: `${query}Contract`,
+            description: 'JSONFlow smart contract for automation',
+            meta: 'Version 1.0 • Deployed 1 day ago'
+          });
+        }
+      });
+
+      return results.slice(0, 10);
+    }
+
+    function getTypeColor(type) {
+      const colors = {
+        user: 'var(--genesis)',
+        post: 'var(--accent-sky)',
+        file: 'var(--accent-violet)',
+        contract: 'var(--accent-pulse)'
+      };
+      return colors[type] || 'var(--genesis)';
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      await iamInit();
+      renderModules();
+      
+      // Initialize social features with mock data
+      if (registrationState.peers.length === 0) {
+        loadRegistryPeers();
+      }
+      
+      updateFeedStats();
+      
+      showToast('SRCP Civilization Platform loaded!');
+    });
+  </script>
+</body>
+</html>

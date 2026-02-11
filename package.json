@@ -1,0 +1,49 @@
+{
+  "name": "@srcp/protocol",
+  "version": "5.0.0",
+  "description": "Sovereign Reputation & Cryptographic Protocol - Production-ready decentralized reputation system",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./identity": "./src/identity.js",
+    "./reputation": "./src/reputation.js",
+    "./federation": "./src/federation.js"
+  },
+  "scripts": {
+    "test": "node tests/run-all-tests.js",
+    "test:core": "node tests/core.test.js",
+    "test:integration": "node tests/integration.test.js",
+    "lint": "eslint src tests",
+    "demo": "node examples/demo.js",
+    "benchmark": "node tests/benchmark.js"
+  },
+  "keywords": [
+    "reputation",
+    "cryptography",
+    "decentralized",
+    "sovereign",
+    "federation",
+    "karma",
+    "token-economics",
+    "web-crypto",
+    "p2p",
+    "distributed-systems"
+  ],
+  "author": "SRCP Contributors",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/srcp-protocol/srcp-core"
+  },
+  "bugs": {
+    "url": "https://github.com/srcp-protocol/srcp-core/issues"
+  },
+  "homepage": "https://srcp.network",
+  "dependencies": {},
+  "devDependencies": {}
+}
